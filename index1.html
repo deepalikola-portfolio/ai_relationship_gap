@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Relationship Gap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --text: #1A1916;
+    --text2: #6B6860;
+    --text3: #9B9890;
+    --accent: #1D5C3A;
+    --accent-light: #E8F2EC;
+    --accent-mid: #4A9E6B;
+    --border: rgba(26,25,22,0.1);
+    --border2: rgba(26,25,22,0.06);
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+  .shell { max-width: 680px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── Header ── */
+  .site-header { padding: 28px 0 0; display: flex; justify-content: space-between; align-items: center; margin-bottom: 60px; }
+  .logo { font-family: var(--serif); font-size: 15px; color: var(--text); letter-spacing: -0.01em; }
+  .logo em { font-style: italic; color: var(--accent); }
+  .header-tag { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); border: 1px solid var(--border); padding: 5px 12px; border-radius: 20px; }
+
+  /* ── Intro ── */
+  .intro-eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .intro-eyebrow::before { content: ''; display: block; width: 24px; height: 1px; background: var(--accent); }
+  .intro-title { font-family: var(--serif); font-size: clamp(2.2rem, 6vw, 3rem); line-height: 1.15; color: var(--text); margin-bottom: 24px; letter-spacing: -0.02em; }
+  .intro-title em { font-style: italic; color: var(--accent); }
+  .intro-body { font-size: 16px; color: var(--text2); line-height: 1.75; max-width: 520px; margin-bottom: 36px; font-weight: 300; }
+  .stats-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 44px; }
+  .stat-chip { font-size: 12px; color: var(--text2); padding: 7px 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); line-height: 1.4; }
+  .stat-chip strong { color: var(--text); font-weight: 500; }
+  .start-btn { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #fff; font-family: var(--sans); font-size: 14px; font-weight: 500; padding: 14px 28px; border-radius: 40px; border: none; cursor: pointer; letter-spacing: 0.01em; transition: background 0.2s, transform 0.15s; }
+  .start-btn:hover { background: #153f28; transform: translateY(-1px); }
+  .start-btn svg { transition: transform 0.2s; }
+  .start-btn:hover svg { transform: translateX(3px); }
+
+  /* ── Stage map visual ── */
+  .stage-visual { display: flex; gap: 0; margin: 52px 0 16px; position: relative; }
+  .stage-visual::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--border); transform: translateY(-50%); z-index: 0; }
+  .sv-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--border); border: 2px solid var(--bg); z-index: 1; flex-shrink: 0; margin-right: calc((100% - 60px) / 4 - 12px); }
+  .sv-dot:last-child { margin-right: 0; }
+  .sv-dot.past { background: var(--accent-mid); }
+  .sv-dot.active { background: var(--accent); width: 16px; height: 16px; box-shadow: 0 0 0 4px var(--accent-light); margin-top: -2px; }
+  .stage-labels { display: flex; justify-content: space-between; margin-bottom: 44px; }
+  .sl { font-size: 10px; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; }
+  .sl.active { color: var(--accent); font-weight: 500; }
+
+  /* ── Progress ── */
+  .progress-wrap { margin-bottom: 40px; }
+  .progress-track { height: 2px; background: var(--border2); border-radius: 2px; margin-bottom: 10px; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .progress-meta { display: flex; justify-content: space-between; }
+  .progress-step { font-size: 11px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; }
+  .progress-pct { font-size: 11px; color: var(--text3); }
+
+  /* ── Question ── */
+  .q-wrap { animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .q-text { font-family: var(--serif); font-size: clamp(1.2rem, 3.5vw, 1.5rem); line-height: 1.45; color: var(--text); margin-bottom: 10px; letter-spacing: -0.01em; }
+  .q-sub { font-size: 13px; color: var(--text3); line-height: 1.6; margin-bottom: 28px; font-style: italic; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { padding: 15px 20px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; font-size: 14px; font-family: var(--sans); color: var(--text); background: var(--surface); transition: all 0.15s; text-align: left; line-height: 1.55; font-weight: 300; position: relative; }
+  .opt::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 12px 0 0 12px; background: transparent; transition: background 0.15s; }
+  .opt:hover { border-color: rgba(26,25,22,0.2); background: var(--surface); transform: translateX(2px); }
+  .opt:hover::before { background: var(--border); }
+  .opt.selected { border-color: var(--accent); background: var(--accent-light); color: var(--text); }
+  .opt.selected::before { background: var(--accent); }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 32px; }
+  .btn-back { font-size: 13px; color: var(--text3); background: none; border: none; cursor: pointer; padding: 8px 0; display: flex; align-items: center; gap: 6px; transition: color 0.15s; font-family: var(--sans); }
+  .btn-back:hover { color: var(--text); }
+  .btn-back:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-next { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; font-family: var(--sans); font-size: 13px; font-weight: 500; padding: 11px 22px; border-radius: 40px; border: none; cursor: pointer; transition: background 0.2s, transform 0.15s, opacity 0.15s; }
+  .btn-next:hover:not(:disabled) { background: #153f28; transform: translateY(-1px); }
+  .btn-next:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+  /* ── Result ── */
+  .result-wrap { animation: fadeUp 0.4s ease; }
+  .result-header { padding: 36px; background: var(--accent); border-radius: 16px; margin-bottom: 24px; position: relative; overflow: hidden; }
+  .result-header::after { content: ''; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,0.05); }
+  .result-eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 12px; }
+  .result-title { font-family: var(--serif); font-size: clamp(1.5rem, 4vw, 2rem); color: #fff; line-height: 1.3; letter-spacing: -0.02em; margin-bottom: 16px; }
+  .result-desc { font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.75; font-weight: 300; }
+  .result-stat { display: inline-block; font-size: 11px; margin-top: 20px; color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.12); padding: 6px 14px; border-radius: 20px; letter-spacing: 0.02em; }
+
+  .quadrant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .quad { background: var(--surface); border: 1px solid var(--border2); border-radius: 12px; padding: 16px 18px; }
+  .quad-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 6px; }
+  .quad-value { font-size: 15px; color: var(--text); font-weight: 500; }
+  .quad-value.low { color: #C0392B; }
+  .quad-value.med { color: #E67E22; }
+  .quad-value.high { color: #1D5C3A; }
+  .quad-value.calibrated { color: #1D5C3A; }
+  .quad-value.managed { color: #1D5C3A; }
+  .quad-value.active { color: #1D5C3A; }
+  .quad-value.none { color: var(--text3); }
+  .quad-value.ignored { color: var(--text3); }
+  .quad-value.unconsidered { color: var(--text3); }
+
+  .insight-block { background: var(--surface); border: 1px solid var(--border2); border-radius: 12px; padding: 20px 22px; margin-bottom: 12px; position: relative; overflow: hidden; }
+  .insight-block::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); border-radius: 12px 0 0 12px; }
+  .ib-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 8px; }
+  .ib-text { font-size: 14px; color: var(--text); line-height: 1.7; font-weight: 300; }
+
+  .companies-block { background: var(--surface2); border-radius: 12px; padding: 20px 22px; margin-bottom: 24px; }
+  .cb-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 12px; }
+  .cb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .cb-chip { font-size: 12px; padding: 5px 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; color: var(--text2); }
+  .cb-note { font-size: 13px; color: var(--text3); line-height: 1.6; font-style: italic; }
+
+  .stage-progress { margin: 28px 0 8px; }
+  .sp-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 14px; }
+  .sp-track { display: flex; align-items: center; gap: 0; }
+  .sp-seg { flex: 1; height: 4px; background: var(--border2); position: relative; }
+  .sp-seg:first-child { border-radius: 2px 0 0 2px; }
+  .sp-seg:last-child { border-radius: 0 2px 2px 0; }
+  .sp-seg.past { background: var(--accent-mid); }
+  .sp-seg.active { background: var(--accent); }
+  .sp-node { width: 10px; height: 10px; border-radius: 50%; background: var(--border); flex-shrink: 0; border: 2px solid var(--bg); }
+  .sp-node.past { background: var(--accent-mid); }
+  .sp-node.active { background: var(--accent); width: 14px; height: 14px; box-shadow: 0 0 0 3px var(--accent-light); }
+  .sp-labels { display: flex; justify-content: space-between; margin-top: 8px; }
+  .sp-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .sp-lbl.active { color: var(--accent); font-weight: 500; }
+
+  .restart-btn { font-size: 13px; color: var(--text3); background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-family: var(--sans); padding: 4px 0; transition: color 0.15s; }
+  .restart-btn:hover { color: var(--text); }
+
+  .divider { height: 1px; background: var(--border2); margin: 32px 0; }
+
+  @media (max-width: 520px) {
+    .quadrant-grid { grid-template-columns: 1fr 1fr; }
+    .intro-title { font-size: 2rem; }
+    .result-header { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="site-header">
+    <div class="logo">The <em>AI</em> Relationship Gap</div>
+    <div class="header-tag">Diagnostic</div>
+  </header>
+  <div id="app"></div>
+</div>
+
+<script>
+const Qs = [
+  {
+    text: "You finish a report using AI. A colleague asks how you came up with the structure. What's true?",
+    sub: "Be honest — there's no right answer here.",
+    opts: [
+      { text: "I barely used AI for this — it's mostly mine", s: 1 },
+      { text: "AI built the structure. I edited and approved it.", s: 3 },
+      { text: "We went back and forth until it reflected my thinking", s: 5 },
+      { text: "Honestly I'm not sure where my thinking ends and the AI's begins", s: 2 }
+    ]
+  },
+  {
+    text: "Your AI tool has a memory feature — it remembers what you've told it across sessions. How do you use it?",
+    sub: "Think about what you've actually shared, not what you intend to.",
+    opts: [
+      { text: "I've turned it off or never enabled it", s: 1 },
+      { text: "It's on but I've never really thought about what's stored", s: 2 },
+      { text: "I've shared some context but I'm careful about what I put in", s: 4 },
+      { text: "I've deliberately built it up — the more it knows, the more useful it is", s: 5 }
+    ]
+  },
+  {
+    text: "It's a high-stakes decision — a job offer, a difficult conversation, a big purchase. Where does AI fit?",
+    sub: "Not what you think you should do — what you actually do.",
+    opts: [
+      { text: "I don't involve AI in decisions that actually matter", s: 1 },
+      { text: "I might use it to draft something but the thinking is mine", s: 4 },
+      { text: "I use it to think through options and it genuinely influences the call", s: 5 },
+      { text: "I often ask AI first and then decide — it's become the default start", s: 2 }
+    ]
+  },
+  {
+    text: "You haven't been able to use AI for a week — work only. How has it gone?",
+    sub: "Pick the answer that's closest to what actually happened or would happen.",
+    opts: [
+      { text: "Fine — my output quality hasn't really changed", s: 1 },
+      { text: "Slower, but I've managed. I'd prefer to have it back.", s: 3 },
+      { text: "I've noticed I'm second-guessing myself more than usual", s: 2 },
+      { text: "Genuinely harder. Some things I used to handle confidently now feel uncertain.", s: 2 }
+    ]
+  },
+  {
+    text: "What's the real reason you hold back from going deeper with AI?",
+    sub: "Pick the one that's most true — even if it's uncomfortable.",
+    opts: [
+      { text: "I don't fully trust what it does with what I share", s: 2 },
+      { text: "I'm worried about becoming someone who can't think without it", s: 3 },
+      { text: "I haven't found a way to use it that feels genuinely useful for what I do", s: 1 },
+      { text: "I don't hold back — I've found the right balance", s: 5 }
+    ]
+  },
+  {
+    text: "AI gives you a response that you disagree with. What happens next?",
+    sub: "What you actually do, not what good AI hygiene says you should do.",
+    opts: [
+      { text: "I use it anyway — maybe I'm wrong", s: 1 },
+      { text: "I edit it but feel uncertain whether my version is actually better", s: 2 },
+      { text: "I push back explicitly and keep going until it reflects my position", s: 5 },
+      { text: "I rarely disagree — if it says something I wouldn't have, I usually trust it", s: 2 }
+    ]
+  }
+];
+
+const STAGES = {
+  avoider: {
+    label: "Stage 1 — The Avoider",
+    title: "You haven't found your real entry point yet",
+    desc: "You're skeptical or indifferent — not because AI isn't capable, but because you haven't found the version of it that maps to how you actually work. You're in the majority: only 22% of people who have tried AI use it regularly (McKinsey, 2024), and 36% cite lack of relevance as the primary reason they don't.",
+    barrier: "Low perceived fit. AI hasn't solved a problem you care about yet, so the effort of learning it hasn't felt worth it.",
+    move: "Identify one task you do repeatedly that takes longer than it should. Use AI exclusively for that task for two weeks. Don't expand until that one use case is tight.",
+    signal: "Most people at this stage aren't skeptical of AI — they're skeptical that AI is for them specifically.",
+    companies: ["Anthropic", "Notion", "Perplexity"],
+    companyNote: "These companies are all trying to solve your specific problem — making AI feel relevant before you've committed to it.",
+    stat: "Only 4% of people who try AI use it daily (Deloitte, 2024)",
+    trust: "Low", agency: "High", dependency: "None", privacy: "Unconsidered",
+    stageIdx: 0
+  },
+  shortcut: {
+    label: "Stage 2 — The Shortcut User",
+    title: "High usage, low value extraction",
+    desc: "You use AI regularly but transactionally — input a task, take the output, move on. You're getting time savings but not compounding value. The tool is producing for you but not learning with you, because you're not bringing the context that would make it genuinely useful.",
+    barrier: "Transactional framing. You're measuring value by output speed, not by what you're building over time. 71% of consumers abandon AI experiences they find irrelevant (Twilio, 2025) — you haven't hit that wall yet, but you're not getting the depth either.",
+    move: "In your next session, tell the AI what you're actually trying to achieve — not just the task, but the goal behind it. Notice whether the output changes.",
+    signal: "The gap between Stage 2 and Stage 5 isn't skill — it's context. The users getting the most out of AI are the ones who treat it like a thinking partner, not a search engine.",
+    companies: ["Notion", "Perplexity", "Cursor"],
+    companyNote: "These companies are actively trying to move users from transactional to relational use — it's their core retention problem.",
+    stat: "71% abandon AI experiences they find irrelevant (Twilio, 2025)",
+    trust: "Medium", agency: "Medium", dependency: "Low", privacy: "Ignored",
+    stageIdx: 1
+  },
+  dependent: {
+    label: "Stage 3 — The Dependent User",
+    title: "You've gone deep — the question is whether you're still driving",
+    desc: "You're getting real value from AI but the boundary between your thinking and its output has softened. A 2025 study across 666 participants found a strong negative correlation between AI tool usage and critical thinking scores (r = −0.68, p < 0.001). The tool is working well. The question is whether you are.",
+    barrier: "Design and habit. The product optimised for your engagement — that's what created the dependency. No one offered you a framework for where AI should stop and you should start.",
+    move: "Do one important task this week without AI. Not to prove anything. Just to recalibrate what your unassisted judgment feels like. Then decide consciously whether to bring AI back in.",
+    signal: "Signs to watch: blank page paralysis without AI, second-guessing decisions you'd previously have made confidently, anxiety when the tool is unavailable. These are early dependency signals, not failures.",
+    companies: ["Headspace", "Woebot", "Wysa"],
+    companyNote: "Mental health AI companies are the furthest along in thinking about dependency — their safeguards are the most instructive model for all consumer AI.",
+    stat: "AI use correlates with cognitive offloading at r = +0.72 (Societies, 2025)",
+    trust: "High", agency: "Low", dependency: "High", privacy: "Low",
+    stageIdx: 2
+  },
+  withholder: {
+    label: "Stage 4 — The Cautious Withholder",
+    title: "You understand the value but haven't resolved the trust question",
+    desc: "You use AI well for bounded tasks but you're holding back personal context. You've thought about what's stored, who can see it, and whether personalisation serves you or the company. 65% of consumers have lost trust in organisations because of their AI practices (Cisco, 2023). Your caution is well-founded — the question is whether it's calibrated or just unresolved.",
+    barrier: "Trust architecture. The information gap is the actual barrier — not the risk itself. You haven't been given a clear answer about what's stored, what you can control, and what the real tradeoffs are.",
+    move: "Look up what your specific AI tool actually stores and what you can delete. Make one active choice about it. Knowledge of the actual situation is almost always less alarming than the uncertainty.",
+    signal: "The companies doing this best — Notion Enterprise, Perplexity — lead with data retention specifics upfront. The ones that don't are the ones worth being cautious about.",
+    companies: ["Anthropic", "Perplexity", "Notion"],
+    companyNote: "These companies are the furthest ahead on trust architecture — Perplexity's zero-retention API and Notion's enterprise data controls are the clearest examples of what good looks like.",
+    stat: "84% of consumers want control over personalisation settings (Twilio, 2025)",
+    trust: "Low", agency: "High", dependency: "Low", privacy: "Active concern",
+    stageIdx: 3
+  },
+  intentional: {
+    label: "Stage 5 — The Intentional User",
+    title: "You've found the right mode — now the work is staying there",
+    desc: "You're using AI as a genuine thinking partner with clear personal boundaries. You drive it, it doesn't drive you. You share context deliberately, you push back when you disagree, and you retain your own judgment on what matters. This is the target state — and it compounds over time.",
+    barrier: "No active barrier. The risk at this stage is drift — as the tools get more capable and the defaults get stickier, the pull toward dependency increases. Intentional use requires active maintenance, not just a one-time decision.",
+    move: "Document what intentional use looks like for you specifically — what you share, what you don't, where you push back, where you let it lead. That framework is worth making explicit before it becomes implicit.",
+    signal: "Stage 5 users are the most valuable segment for every AI company — highest retention, highest NPS, most likely to refer. Most companies can't distinguish you from a Stage 3 user on engagement metrics alone.",
+    companies: ["Anthropic", "Perplexity", "Cursor"],
+    companyNote: "These companies are building toward users like you — their long-term retention problem is keeping Stage 5 users from drifting back to Stage 3.",
+    stat: "Calibrated trust = reliance that tracks actual system reliability (Trust Calibration research, 2025)",
+    trust: "Calibrated", agency: "High", dependency: "Managed", privacy: "Active choice",
+    stageIdx: 4
+  }
+};
+
+function getStage(ans) {
+  const scores = ans.map(a => a.s);
+  const avg = scores.reduce((a,b)=>a+b,0)/scores.length;
+  const q4 = scores[3], q5 = scores[4];
+  if (avg <= 1.7) return 'avoider';
+  if (q4 <= 2 && scores[5] <= 2 && avg <= 2.8) return 'dependent';
+  if (avg <= 2.5) return 'shortcut';
+  if (avg >= 3.8 && scores[1] <= 2) return 'withholder';
+  if (avg >= 4.0) return 'intentional';
+  if (scores[1] <= 2 && avg >= 3.0) return 'withholder';
+  if (avg <= 3.2) return 'shortcut';
+  return 'withholder';
+}
+
+function valueClass(v) {
+  const map = { Low:'low', Medium:'med', High:'high', None:'none', Ignored:'ignored', Unconsidered:'unconsidered', Calibrated:'calibrated', Managed:'managed', 'Active choice':'active', 'Active concern':'active' };
+  return map[v] || '';
+}
+
+const stageNames = ['Avoider','Shortcut','Dependent','Withholder','Intentional'];
+let cur = -1, ans = [];
+
+function render() {
+  const app = document.getElementById('app');
+
+  if (cur === -1) {
+    app.innerHTML = `
+      <div class="intro-eyebrow">Research-backed diagnostic</div>
+      <h1 class="intro-title">Two failure modes.<br><em>One blind spot.</em></h1>
+      <p class="intro-body">Most people are failing at AI in one of two directions — either holding back from using it meaningfully, or using it in ways that quietly erode their own thinking. Both produce the same outcome: unrealised value. Six questions. No right answers.</p>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>79%</strong> have tried AI</div>
+        <div class="stat-chip">only <strong>22%</strong> use it regularly</div>
+        <div class="stat-chip"><strong>71%</strong> abandon AI they find irrelevant</div>
+        <div class="stat-chip"><strong>r = −0.68</strong> AI use vs critical thinking</div>
+      </div>
+      <button class="start-btn" onclick="start()">
+        Start — 6 questions
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M7 2l5 5-5 5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    `;
+    return;
+  }
+
+  if (cur >= Qs.length) {
+    const key = getStage(ans);
+    const s = STAGES[key];
+    const si = s.stageIdx;
+
+    const segHtml = stageNames.map((name, i) => {
+      const nodeCls = i < si ? 'past' : i === si ? 'active' : '';
+      const segCls = i < si ? 'past' : i === si ? 'active' : '';
+      const lblCls = i === si ? 'active' : '';
+      if (i < stageNames.length - 1) {
+        return `<div class="sp-node ${nodeCls}"></div><div class="sp-seg ${segCls}"></div>`;
+      }
+      return `<div class="sp-node ${nodeCls}"></div>`;
+    }).join('');
+
+    const lblHtml = stageNames.map((name, i) => `<span class="sp-lbl ${i === si ? 'active' : ''}">${name}</span>`).join('');
+
+    app.innerHTML = `
+      <div class="result-wrap">
+        <div class="result-header">
+          <div class="result-eyebrow">${s.label}</div>
+          <div class="result-title">${s.title}</div>
+          <div class="result-desc">${s.desc}</div>
+          <div class="result-stat">${s.stat}</div>
+        </div>
+
+        <div class="stage-progress">
+          <div class="sp-label">Your position across the five stages</div>
+          <div class="sp-track">${segHtml}</div>
+          <div class="sp-labels">${lblHtml}</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="quadrant-grid">
+          <div class="quad"><div class="quad-label">Trust calibration</div><div class="quad-value ${valueClass(s.trust)}">${s.trust}</div></div>
+          <div class="quad"><div class="quad-label">Cognitive agency</div><div class="quad-value ${valueClass(s.agency)}">${s.agency}</div></div>
+          <div class="quad"><div class="quad-label">Dependency risk</div><div class="quad-value ${valueClass(s.dependency)}">${s.dependency}</div></div>
+          <div class="quad"><div class="quad-label">Privacy posture</div><div class="quad-value ${valueClass(s.privacy)}">${s.privacy}</div></div>
+        </div>
+
+        <div class="insight-block"><div class="ib-label">Your barrier</div><div class="ib-text">${s.barrier}</div></div>
+        <div class="insight-block"><div class="ib-label">One move to make</div><div class="ib-text">${s.move}</div></div>
+        <div class="insight-block"><div class="ib-label">What this stage really signals</div><div class="ib-text">${s.signal}</div></div>
+
+        <div class="divider"></div>
+
+        <div class="companies-block">
+          <div class="cb-label">Companies working on this problem</div>
+          <div class="cb-chips">${s.companies.map(c=>`<div class="cb-chip">${c}</div>`).join('')}</div>
+          <div class="cb-note">${s.companyNote}</div>
+        </div>
+
+        <button class="restart-btn" onclick="restart()">← Start over</button>
+      </div>
+    `;
+    return;
+  }
+
+  const q = Qs[cur];
+  const pct = Math.round((cur / Qs.length) * 100);
+  const hasSel = ans[cur] !== undefined;
+
+  app.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-meta">
+        <span class="progress-step">Question ${cur+1} of ${Qs.length}</span>
+        <span class="progress-pct">${pct}%</span>
+      </div>
+    </div>
+    <div class="q-wrap">
+      <div class="q-text">${q.text}</div>
+      <div class="q-sub">${q.sub}</div>
+      <div class="opts">${q.opts.map((o,i)=>`<button class="opt ${ans[cur]===o?'selected':''}" onclick="sel(${i})">${o.text}</button>`).join('')}</div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="back()" ${cur===0?'disabled':''}>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12 7H2M7 12L2 7l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Back
+        </button>
+        <button class="btn-next" onclick="next()" ${!hasSel?'disabled':''}>
+          ${cur === Qs.length-1 ? 'See my result' : 'Next'}
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M7 2l5 5-5 5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function start(){ cur=0; ans=[]; render(); }
+function restart(){ cur=-1; ans=[]; render(); }
+function sel(i){ ans[cur]=Qs[cur].opts[i]; render(); }
+function back(){ if(cur>0){cur--;render();} }
+function next(){ if(ans[cur]!==undefined){cur++;render();} }
+render();
+</script>
+</body>
+</html>
